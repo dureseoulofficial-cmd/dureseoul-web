@@ -46,6 +46,8 @@ const copy = {
     ],
     heard: "어떻게 알고 오셨어요? (선택)",
     heardHint: "예: 친구, 인스타그램, 숙소",
+    code: "할인 코드 (있으면)",
+    errCode: "코드는 영문·숫자로만 적어 주세요.",
     privacy: "연락처는 이 클래스 안내에만 쓰고, 신청 기간이 끝나면 3개월 안에 지워요.",
     privacyLink: "개인정보처리방침",
     submit: "자리 맡아두기",
@@ -97,6 +99,8 @@ const copy = {
     ],
     heard: "How did you find us? (optional)",
     heardHint: "e.g. a friend, Instagram, your guesthouse",
+    code: "Discount code (if you have one)",
+    errCode: "Codes are letters and numbers only.",
     privacy: "We only use your contact for this class and delete it within 3 months after sign-ups close.",
     privacyLink: "Privacy policy",
     submit: "Hold my spot",
@@ -126,6 +130,11 @@ export default function ClassesClient({ lang }: { lang: Lang }) {
   const [selectedClass, setSelectedClass] = useState<DureClass | null>(null);
   const t = copy[lang];
   const hostHref = `/host?lang=${lang}`;
+
+  // 예전 호스트 광고 링크(#host)는 /host 로 보낸다. utm 은 그대로 넘긴다.
+  useEffect(() => {
+    if (window.location.hash === "#host") window.location.replace(hostHref + window.location.search.replace(/^\?/, "&"));
+  }, [hostHref]);
 
   return (
     <main
@@ -252,6 +261,7 @@ function ReserveSheet({ c, lang, onClose }: { c: DureClass; lang: Lang; onClose:
   const [party, setParty] = useState(1);
   const [heard, setHeard] = useState("");
   const [expect, setExpect] = useState<Expect | null>(null);
+  const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [err, setErr] = useState("");
@@ -267,6 +277,12 @@ function ReserveSheet({ c, lang, onClose }: { c: DureClass; lang: Lang; onClose:
     };
   }, [onClose]);
 
+  // 광고 링크에 ?code= 가 붙어 오면 미리 채운다
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("code");
+    if (q) setCode(q.toUpperCase().slice(0, 20));
+  }, []);
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const n = name.trim();
@@ -274,6 +290,8 @@ function ReserveSheet({ c, lang, onClose }: { c: DureClass; lang: Lang; onClose:
     if (!n) return setErr(t.errName);
     if (mode === "phone" && !PHONE.test(ct)) return setErr(t.errPhone);
     if (mode === "email" && (ct.length > 80 || !EMAIL.test(ct))) return setErr(t.errEmail);
+    const pc = code.trim().toUpperCase();
+    if (pc && !/^[A-Z0-9-]{2,20}$/.test(pc)) return setErr(t.errCode);
     setErr("");
     setBusy(true);
     const heldBefore = alreadyHeld(c.id);
@@ -285,6 +303,7 @@ function ReserveSheet({ c, lang, onClose }: { c: DureClass; lang: Lang; onClose:
       party_size: party,
       heard_from: heard.trim().slice(0, 100) || null,
       expect,
+      ...(pc ? { promo_code: pc } : {}),
       ...(src ? { src } : {}),
       ...(isQa() ? { qa: true } : {}),
       lang,
@@ -373,6 +392,9 @@ function ReserveSheet({ c, lang, onClose }: { c: DureClass; lang: Lang; onClose:
             <Choices legend={t.expect} options={t.expectOpts} value={expect ? [expect] : []} onChange={(v) => setExpect((cur) => (cur === v ? null : (v as Expect)))} />
             <Field label={t.heard}>
               <input className={inputCls} value={heard} onChange={(e) => setHeard(e.target.value)} maxLength={100} placeholder={t.heardHint} />
+            </Field>
+            <Field label={t.code}>
+              <input className={inputCls} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={20} autoCapitalize="characters" autoComplete="off" spellCheck={false} />
             </Field>
             <p className="text-[12px] leading-[1.6] text-[#0A0B0E]/55 break-keep">
               {t.privacy}{" "}
