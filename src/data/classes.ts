@@ -19,44 +19,5 @@ export type DureClass = {
   capacity: number | null; // 정원, 미정이면 null
 };
 
-export const classes: DureClass[] = [
-  {
-    id: "class-1",
-    placeholder: true,
-    photo: "/classes/pasta.jpg", // Gemini 생성 예시 사진
-    host: { ko: "줄리아", en: "Giulia" },
-    origin: { ko: "이탈리아 볼로냐", en: "Bologna, Italy" },
-    title: { ko: "엄마한테 배운 생면 파스타", en: "Fresh pasta the way my mom makes it" },
-    date: { ko: "12월 13일 (토) 오후 2시", en: "Sat, Dec 13, 2 pm" },
-    place: { ko: "종로구 · 서촌", en: "Seochon, Jongno-gu" },
-    language: { ko: "영어 (한국어 조금)", en: "English, some Korean" },
-    price: 50000,
-    capacity: 6,
-  },
-  {
-    id: "class-2",
-    placeholder: true,
-    photo: "/classes/tacos.jpg", // Gemini 생성 예시 사진
-    host: { ko: "디에고", en: "Diego" },
-    origin: { ko: "멕시코 멕시코시티", en: "Mexico City, Mexico" },
-    title: { ko: "토르티야부터 직접 굽는 집 타코", en: "Tacos from scratch, tortillas and all" },
-    date: { ko: "12월 14일 (일) 오후 3시", en: "Sun, Dec 14, 3 pm" },
-    place: { ko: "마포구 · 연남동", en: "Yeonnam-dong, Mapo-gu" },
-    language: { ko: "영어 (한국어 조금)", en: "English, some Korean" },
-    price: 50000,
-    capacity: 6,
-  },
-  {
-    id: "class-3",
-    placeholder: true,
-    photo: "/classes/dumplings.jpg", // Gemini 생성 예시 사진
-    host: { ko: "메이", en: "May" },
-    origin: { ko: "홍콩", en: "Hong Kong" },
-    title: { ko: "할머니 방식으로 빚는 홍콩 만두", en: "Hong Kong dumplings, my grandma's way" },
-    date: { ko: "12월 20일 (토) 오후 2시", en: "Sat, Dec 20, 2 pm" },
-    place: { ko: "용산구 · 해방촌", en: "Haebangchon, Yongsan-gu" },
-    language: { ko: "영어 (한국어 조금)", en: "English, some Korean" },
-    price: 50000,
-    capacity: 6,
-  },
-];
+// 진짜 호스트가 정해지면 채운다. 비어 있으면 /classes 는 '첫 클래스 준비 중' 화면을 보여 준다 (2026-12-07: 지어낸 예시 클래스 제거).
+export const classes: DureClass[] = [];

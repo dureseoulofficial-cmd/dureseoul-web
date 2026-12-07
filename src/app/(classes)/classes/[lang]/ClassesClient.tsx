@@ -14,6 +14,9 @@ const copy = {
     home: "두레서울",
     hostNav: "호스트 지원",
     title: "12월 클래스",
+    emptyTitle: "첫 클래스를 준비하고 있어요",
+    emptyLead: "두레서울은 서울에 사는 외국인이 자기 클래스를 여는 곳이에요. 지금은 첫 호스트를 찾고 있고, 첫 클래스는 1월에 열려요.",
+    emptyCta: "호스트로 지원하기",
     lead: "호스트가 사는 동네에서 소규모로 열려요. 지금은 자리만 맡아두고, 확정과 결제는 따로 연락드려요.",
     caption: (n: number) => `클래스 ${n}개 · 결제는 확정 뒤에`,
     placeholder: "예시",
@@ -67,6 +70,9 @@ const copy = {
     home: "Dureseoul",
     hostNav: "Host",
     title: "December classes",
+    emptyTitle: "Our first classes are on the way",
+    emptyLead: "Dureseoul is where people from abroad who live in Seoul run their own classes. We're looking for our first hosts now, and the first classes open in January.",
+    emptyCta: "Apply to host",
     lead: "Small classes in the hosts' own Seoul neighborhoods. Hold a spot now and we'll get in touch to confirm and take payment.",
     caption: (n: number) => `${n} classes · pay after confirmation`,
     placeholder: "Sample",
@@ -150,6 +156,15 @@ export default function ClassesClient({ lang }: { lang: Lang }) {
           </a>
         </header>
 
+        {classes.length === 0 ? (
+        <section className="pt-4 pb-8 sm:pt-10 sm:pb-12 border-t border-[#0A0B0E]/15">
+          <h1 className="text-[30px] sm:text-[44px] font-bold leading-[1.15] tracking-[-0.02em] break-keep">{t.emptyTitle}</h1>
+          <p className="mt-4 text-[15px] sm:text-[17px] leading-[1.7] text-[#0A0B0E]/70 break-keep max-w-[34em]">{t.emptyLead}</p>
+          <a href={hostHref} className="mt-6 inline-flex items-center min-h-[48px] px-5 rounded-[6px] bg-[#E8542E] text-white font-bold text-[15px] hover:bg-[#d84a25] transition-colors">
+            {t.emptyCta}
+          </a>
+        </section>
+        ) : (<>
         <section className="pt-4 pb-8 sm:pt-10 sm:pb-12 border-t border-[#0A0B0E]/15">
           <h1 className="text-[30px] sm:text-[44px] font-bold leading-[1.15] tracking-[-0.02em] break-keep">{t.title}</h1>
           <p className="mt-4 text-[15px] sm:text-[17px] leading-[1.7] text-[#0A0B0E]/70 break-keep max-w-[34em]">{t.lead}</p>
@@ -164,6 +179,7 @@ export default function ClassesClient({ lang }: { lang: Lang }) {
             }} />
           ))}
         </ul>
+        </>)}
 
         <footer className="mt-14 pt-6 border-t border-[#0A0B0E]/15 flex flex-col gap-4 text-[13px] text-[#0A0B0E]/60">
           <a href={hostHref} className="self-start inline-flex items-center underline underline-offset-4 decoration-[#0A0B0E]/30 hover:text-[#0A0B0E] min-h-[44px]">
