@@ -39,7 +39,7 @@ export async function checkAndRecord(paymentId: string, source: "verify" | "webh
 
 async function record(row: Record<string, unknown>) {
   // 기록 실패가 결제 확인을 막지 않게 한다(웹훅이 다시 기록함).
-  const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) { console.warn("web_payments 기록 생략: SUPABASE_SERVICE_ROLE_KEY 없음"); return; }
   try {
     const r = await fetch(`${url}/rest/v1/web_payments?on_conflict=payment_id`, {
