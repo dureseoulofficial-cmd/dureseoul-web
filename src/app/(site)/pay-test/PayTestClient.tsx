@@ -14,7 +14,7 @@ type Result = { ok: boolean; [k: string]: unknown } | null;
 export default function PayTestClient() {
   const product = PRODUCTS[PRODUCT_ID];
   const [form, setForm] = useState({ name: "", email: "", phone: "" });
-  const [method, setMethod] = useState<"CARD" | "EASY_PAY">("CARD");
+  const [method, setMethod] = useState<"CARD" | "KAKAOPAY" | "NAVERPAY" | "TOSSPAY">("CARD");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result>(null);
 
@@ -45,7 +45,10 @@ export default function PayTestClient() {
         orderName: product.name,
         totalAmount: product.amount,
         currency: "KRW",
-        payMethod: method,
+        // 이니시스 V2는 간편결제일 때 어떤 페이인지 꼭 지정해야 결제창이 뜸
+        ...(method === "CARD"
+          ? { payMethod: "CARD" as const }
+          : { payMethod: "EASY_PAY" as const, easyPay: { easyPayProvider: method } }),
         customer: { fullName: form.name, email: form.email, phoneNumber: form.phone },
         customData: { productId: PRODUCT_ID },
         redirectUrl: `${window.location.origin}/pay-test`,
@@ -86,9 +89,9 @@ export default function PayTestClient() {
             </label>
           ))}
           <div className="flex gap-2 mt-2">
-            {([["CARD", "카드"], ["EASY_PAY", "간편결제"]] as const).map(([m, label]) => (
+            {([["CARD", "카드"], ["KAKAOPAY", "카카오페이"], ["NAVERPAY", "네이버페이"], ["TOSSPAY", "토스페이"]] as const).map(([m, label]) => (
               <button key={m} type="button" onClick={() => setMethod(m)}
-                className={`h-11 flex-1 rounded-lg border text-[15px] ${method === m ? "border-[#0A0B0E] bg-[#0A0B0E] text-[#F1ECE2]" : "border-[#0A0B0E]/20"}`}>
+                className={`h-11 flex-1 rounded-lg border text-[14px] ${method === m ? "border-[#0A0B0E] bg-[#0A0B0E] text-[#F1ECE2]" : "border-[#0A0B0E]/20"}`}>
                 {label}
               </button>
             ))}
