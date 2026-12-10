@@ -6,7 +6,7 @@ type Check =
   | { ok: true; paymentId: string; product: string; amount: number; method: string | null; paidAt: string | null; test: boolean }
   | { ok: false; status?: string; error?: string; httpStatus: number };
 
-export async function checkAndRecord(paymentId: string, source: "verify" | "webhook"): Promise<Check> {
+export async function checkAndRecord(paymentId: string, source: "verify" | "webhook" | "cancel"): Promise<Check> {
   const secret = process.env.PORTONE_API_SECRET;
   if (!secret) return { ok: false, error: "PORTONE_API_SECRET 없음", httpStatus: 500 };
   if (!/^[\w-]{6,64}$/.test(paymentId)) return { ok: false, error: "paymentId 형식 오류", httpStatus: 400 };
@@ -67,4 +67,22 @@ export function verifyWebhook(body: string, h: Headers): boolean {
     const got = Buffer.from(val, "base64");
     return got.length === expected.length && timingSafeEqual(got, expected);
   });
+}
+
+// 관리자용 취소. amount를 빼면 전액 취소. 끝나면 다시 조회해 web_payments를 갱신한다.
+export async function cancelPayment(paymentId: string, reason: string, amount?: number) {
+  const secret = process.env.PORTONE_API_SECRET;
+  if (!secret) return { ok: false, error: "PORTONE_API_SECRET 없음", httpStatus: 500 };
+  if (!/^[\w-]{6,64}$/.test(paymentId)) return { ok: false, error: "paymentId 형식 오류", httpStatus: 400 };
+  if (amount !== undefined && (!Number.isInteger(amount) || amount <= 0)) return { ok: false, error: "amount 오류", httpStatus: 400 };
+  const res = await fetch(`${process.env.PORTONE_API_BASE ?? "https://api.portone.io"}/payments/${encodeURIComponent(paymentId)}/cancel`, {
+    method: "POST",
+    headers: { Authorization: `PortOne ${secret}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ reason, ...(amount ? { amount } : {}) }),
+  });
+  const body = await res.json().catch(() => ({}));
+  await checkAndRecord(paymentId, "cancel");
+  if (!res.ok) return { ok: false, error: [body.type, body.pgCode, body.pgMessage ?? body.message].filter(Boolean).join(" · ") || `취소 실패 ${res.status}`, httpStatus: res.status };
+  const c = body.cancellation ?? {};
+  return { ok: true, paymentId, status: c.status, cancelled: c.totalAmount, cancelledAt: c.cancelledAt ?? null, httpStatus: 200 };
 }
