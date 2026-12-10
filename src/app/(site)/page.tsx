@@ -4,6 +4,7 @@ import { motion, useReducedMotion, useInView, useScroll, useTransform } from "fr
 import { useEffect, useRef, useState } from "react";
 import Lenis from "lenis";
 import Link from "next/link";
+import BusinessInfo from "@/components/BusinessInfo";
 import HeroField from "@/components/HeroField";
 import SeoulAtlas from "@/components/SeoulAtlas";
 
@@ -415,6 +416,7 @@ export default function Home() {
                 <span>© 2026</span>
               </div>
             </div>
+            <BusinessInfo className="mt-8 font-mono text-muted" />
           </div>
         </AnimatedSection>
       </div>

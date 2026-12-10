@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import BusinessInfo from "@/components/BusinessInfo";
 import { classes, type DureClass } from "@/data/classes";
 import { Choices, EMAIL, Field, fontVars, inputCls } from "@/components/form";
 import { alreadyHeld, getSrc, insertRow, isQa, markHeld, track } from "@/lib/track";
@@ -185,10 +186,7 @@ export default function ClassesClient({ lang }: { lang: Lang }) {
           <a href={hostHref} className="self-start inline-flex items-center underline underline-offset-4 decoration-[#0A0B0E]/30 hover:text-[#0A0B0E] min-h-[44px]">
             {t.hostLink}
           </a>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 [font-family:var(--f-mono)] text-[12px]">
-            <span>{t.footer}</span>
-            <Link href="/privacy" className="underline underline-offset-2">{t.privacyLink}</Link>
-          </div>
+          <BusinessInfo />
         </footer>
       </div>
 

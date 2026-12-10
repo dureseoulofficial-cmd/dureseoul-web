@@ -4,6 +4,7 @@
 // 숫자(수수료 · 참가비 · 최소 보장 · 예시 계산)는 2026-11 합의안 기준. 바뀌면 여기와 docs/host-questions.md 를 같이 고친다.
 import { useState } from "react";
 import Link from "next/link";
+import BusinessInfo from "@/components/BusinessInfo";
 import { Choices, EMAIL, Field, fontVars, inputCls } from "@/components/form";
 import { getSrc, insertRow, isQa, track } from "@/lib/track";
 import type { Lang } from "@/lib/lang";
@@ -281,9 +282,8 @@ export default function HostClient({ lang }: { lang: Lang }) {
           <ApplyForm lang={lang} />
         </section>
 
-        <footer className="mt-14 pt-6 border-t border-[#0A0B0E]/15 flex flex-wrap gap-x-4 gap-y-1 [font-family:var(--f-mono)] text-[12px] text-[#0A0B0E]/60">
-          <span>{t.footer}</span>
-          <Link href="/privacy" className="underline underline-offset-2">{t.privacyLink}</Link>
+        <footer className="mt-14 pt-6 border-t border-[#0A0B0E]/15 text-[#0A0B0E]/60">
+          <BusinessInfo />
         </footer>
       </div>
     </main>
