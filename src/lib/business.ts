@@ -7,7 +7,7 @@ export const BIZ = {
   saleNo: "", // 통신판매업 신고번호 (신고 후)
   address: "서울특별시 송파구 중대로9길 35, 6층 J19호",
   email: "dureseoulofficial@gmail.com",
-  phone: "", // 고객센터 전화 (생기면)
+  phone: "010-4685-6243", // 고객센터 전화
 };
 
 export const BIZ_CHECK_URL = `https://www.ftc.go.kr/bizCommPop.do?wrkr_no=${BIZ.regNo.replace(/-/g, "")}`;
