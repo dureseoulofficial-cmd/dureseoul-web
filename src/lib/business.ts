@@ -5,7 +5,7 @@ export const BIZ = {
   ceo: "박승훈",
   regNo: "326-81-04120",
   saleNo: "", // 통신판매업 신고번호 (신고 후)
-  address: "서울특별시 송파구 중대로9길 35, 6층 J19호",
+  address: "서울특별시 송파구 중대로9길 35, 6층 제이19호(가락동)",
   email: "dureseoulofficial@gmail.com",
   phone: "010-4685-6243", // 고객센터 전화
 };

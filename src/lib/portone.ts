@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { PRODUCTS } from "@/lib/payments";
+import { MAX_QTY, PRODUCTS } from "@/lib/payments";
 
 // 서버 전용. PortOne V2 결제를 다시 조회해 가격표와 대조하고 web_payments에 기록한다.
 type Check =
@@ -17,12 +17,13 @@ export async function checkAndRecord(paymentId: string, source: "verify" | "webh
   if (!res.ok) return { ok: false, error: `조회 실패 ${res.status}`, httpStatus: 502 };
   const p = await res.json();
 
-  let productId = "";
-  try { productId = JSON.parse(p.customData ?? "{}").productId ?? ""; } catch {}
+  let productId = "", qty = 1;
+  try { const cd = JSON.parse(p.customData ?? "{}"); productId = cd.productId ?? ""; qty = Number(cd.qty ?? 1); } catch {}
   const product = PRODUCTS[productId];
   if (!product) return { ok: false, error: "알 수 없는 상품", httpStatus: 400 };
+  if (!Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) qty = -1; // 이상한 인원이면 금액 대조에서 걸리게
 
-  const amountOk = p.amount?.total === product.amount && p.currency === "KRW";
+  const amountOk = qty > 0 && p.amount?.total === product.amount * qty && p.currency === "KRW";
   // 금액이 틀리면 PAID여도 기록은 남기되 상태를 AMOUNT_MISMATCH로 둔다(취소 대상).
   const status = p.status === "PAID" && !amountOk ? "AMOUNT_MISMATCH" : String(p.status);
   await record({

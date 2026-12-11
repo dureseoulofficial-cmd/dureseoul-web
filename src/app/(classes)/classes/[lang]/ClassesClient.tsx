@@ -14,12 +14,12 @@ const copy = {
   ko: {
     home: "두레서울",
     hostNav: "호스트 지원",
-    title: "12월 클래스",
+    title: "1월 클래스",
     emptyTitle: "첫 클래스를 준비하고 있어요",
     emptyLead: "두레서울은 서울에 사는 외국인이 자기 클래스를 여는 곳이에요. 지금은 첫 호스트를 찾고 있고, 첫 클래스는 1월에 열려요.",
     emptyCta: "호스트로 지원하기",
-    lead: "호스트가 사는 동네에서 소규모로 열려요. 지금은 자리만 맡아두고, 확정과 결제는 따로 연락드려요.",
-    caption: (n: number) => `클래스 ${n}개 · 결제는 확정 뒤에`,
+    lead: "서울 토박이 부부 Hoon & Cori가 송파에서 여는 소규모 요리 클래스예요. 날짜를 고르고 바로 카드로 결제할 수 있어요.",
+    caption: (n: number) => `클래스 ${n}개 · 카드 결제`,
     placeholder: "예시",
     noPhoto: "사진 준비 중",
     when: "일시",
@@ -30,7 +30,7 @@ const copy = {
     seatsUnit: (n: number) => `최대 ${n}명`,
     won: (n: number) => `${n.toLocaleString("ko-KR")}원`,
     tbd: "미정",
-    reserve: "자리 맡아두기",
+    reserve: "자세히 보고 예약",
     sheetTitle: "자리 맡아두기",
     name: "이름",
     contact: "연락받을 곳",
@@ -70,12 +70,12 @@ const copy = {
   en: {
     home: "Dureseoul",
     hostNav: "Host",
-    title: "December classes",
+    title: "January classes",
     emptyTitle: "Our first classes are on the way",
     emptyLead: "Dureseoul is where people from abroad who live in Seoul run their own classes. We're looking for our first hosts now, and the first classes open in January.",
     emptyCta: "Apply to host",
-    lead: "Small classes in the hosts' own Seoul neighborhoods. Hold a spot now and we'll get in touch to confirm and take payment.",
-    caption: (n: number) => `${n} classes · pay after confirmation`,
+    lead: "Small cooking classes run by Hoon & Cori, a Seoul-born couple, in Songpa. Pick a date and pay by card right away.",
+    caption: (n: number) => `${n} classes · pay by card`,
     placeholder: "Sample",
     noPhoto: "Photo coming",
     when: "When",
@@ -86,7 +86,7 @@ const copy = {
     seatsUnit: (n: number) => `Up to ${n}`,
     won: (n: number) => `₩${n.toLocaleString("en-US")}`,
     tbd: "TBA",
-    reserve: "Hold a spot",
+    reserve: "Details and booking",
     sheetTitle: "Hold a spot",
     name: "Name",
     contact: "How to reach you",
@@ -255,13 +255,23 @@ function ClassCard({ c, lang, onReserve }: { c: DureClass; lang: Lang; onReserve
           {row(t.price, c.price != null ? t.won(c.price) : t.tbd)}
           {row(t.seats, c.capacity != null ? t.seatsUnit(c.capacity) : t.tbd)}
         </dl>
-        <button
-          type="button"
-          onClick={onReserve}
-          className="mt-auto min-h-[48px] rounded-[6px] bg-[#E8542E] text-white font-bold text-[15px] active:translate-y-px hover:bg-[#d84a25] transition-colors"
-        >
-          {t.reserve}
-        </button>
+        {c.start ? (
+          <Link
+            href={`/classes/${lang}/${c.id}`}
+            onClick={() => track("reserve_click", { classId: c.id, lang })}
+            className="mt-auto min-h-[48px] grid place-items-center rounded-[6px] bg-[#E8542E] text-white font-bold text-[15px] active:translate-y-px hover:bg-[#d84a25] transition-colors"
+          >
+            {t.reserve}
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={onReserve}
+            className="mt-auto min-h-[48px] rounded-[6px] bg-[#E8542E] text-white font-bold text-[15px] active:translate-y-px hover:bg-[#d84a25] transition-colors"
+          >
+            {t.reserve}
+          </button>
+        )}
       </div>
     </li>
   );
